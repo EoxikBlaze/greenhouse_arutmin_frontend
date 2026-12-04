@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatSel, gagalAktivitas, ringkasAktivitas, type Aktivitas } from './aktivitas'
+import { asalAktivitas, formatSel, gagalAktivitas, ringkasAktivitas, type Aktivitas } from './aktivitas'
 
 const dasar: Aktivitas = { kunci: 'x', waktu: '2026-11-19T08:00:00Z', jenis: 'data', aksi: 'create', pelaku: 'garap', objek: 'mejas', ref: '3', status: null, ringkas: null, detail: null }
 
@@ -24,5 +24,12 @@ describe('aktivitas', () => {
     expect(formatSel(6.2)).toBe('6,2')
     expect(formatSel('2026-11-19T00:00:00.000Z')).toMatch(/2026/)
     expect(formatSel('teks')).toBe('teks')
+  })
+
+  it('asal akses dari meta audit', () => {
+    expect(asalAktivitas(dasar)).toBeNull()
+    const meta = { negara: 'ID', perangkat: 'SM-A505F', platform: 'Android 10.0.0' }
+    expect(asalAktivitas({ ...dasar, detail: { meta } })).toBe('Indonesia · SM-A505F · Android 10.0.0')
+    expect(asalAktivitas({ ...dasar, detail: { meta: { negara: 'XX' } } })).toBe('XX')
   })
 })

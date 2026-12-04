@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { api } from '../lib/api'
 import { useApiError } from '../lib/crudApi'
 import {
-  gagalAktivitas, JENIS_AKTIVITAS, labelAktivitas, labelStatus, NAMA_JENIS, ringkasAktivitas, unduhBerkas,
+  asalAktivitas, gagalAktivitas, JENIS_AKTIVITAS, labelAktivitas, labelStatus, NAMA_JENIS, ringkasAktivitas, unduhBerkas,
   type Aktivitas, type HasilAktivitas,
 } from '../lib/aktivitas'
 import { nomorHalaman, waktuLengkap, waktuRelatif } from '../lib/audit'
@@ -85,7 +85,18 @@ export function AuditPage() {
       ),
     },
     { key: 'jenis', header: 'Jenis', render: (r) => <span className="vsf-chip-ringkas">{NAMA_JENIS[r.jenis]}</span> },
-    { key: 'pelaku', header: 'Pelaku', render: (r) => <b className="text-tinta">{r.pelaku}</b> },
+    {
+      key: 'pelaku', header: 'Pelaku',
+      render: (r) => {
+        const asal = asalAktivitas(r)
+        return (
+          <span>
+            <b className="block text-tinta">{r.pelaku}</b>
+            {asal && <small className="vsf-master-id">{asal}</small>}
+          </span>
+        )
+      },
+    },
     { key: 'ringkas', header: 'Kegiatan', render: (r) => <span className="vsf-ringkas">{ringkasAktivitas(r)}</span> },
     {
       key: 'status', header: 'Status',
@@ -187,6 +198,8 @@ function DetailAktivitas({ a, onTutup }: { a: Aktivitas; onTutup: () => void }) 
       <dl className="mt-3 grid grid-cols-2 gap-2 text-[13px]">
         <div><dt className="vsf-label">Waktu</dt><dd className="text-tinta">{waktuLengkap(a.waktu)}</dd></div>
         <div><dt className="vsf-label">Pelaku</dt><dd className="text-tinta">{a.pelaku}</dd></div>
+        {asalAktivitas(a) && <div><dt className="vsf-label">Asal akses</dt><dd className="text-tinta">{asalAktivitas(a)}</dd></div>}
+        {typeof a.detail?.ip === 'string' && <div><dt className="vsf-label">IP</dt><dd className="text-tinta">{a.detail.ip}</dd></div>}
         {a.objek && <div><dt className="vsf-label">Data / perangkat</dt><dd className="text-tinta">{a.objek}{a.ref ? ` #${a.ref}` : ''}</dd></div>}
       </dl>
       <p className="mt-3 text-[13px] text-tinta">{ringkasAktivitas(a)}</p>

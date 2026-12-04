@@ -59,6 +59,23 @@ export function ringkasAktivitas(a: Aktivitas): string {
   }
 }
 
+const namaNegara = (kode: string): string => {
+  try {
+    return new Intl.DisplayNames(['id'], { type: 'region' }).of(kode) ?? kode
+  } catch {
+    return kode // kode khusus Cloudflare (XX, T1) bukan kode wilayah yang dikenal
+  }
+}
+
+/** Negara · model HP · platform dari meta audit (dicatat sejak 4 Des 2026); null bila tidak ada. */
+export function asalAktivitas(a: Aktivitas): string | null {
+  const meta = (a.detail?.meta ?? null) as Record<string, unknown> | null
+  const teks = (k: string): string | null => (typeof meta?.[k] === 'string' && meta[k] ? (meta[k] as string) : null)
+  const negara = teks('negara')
+  const bagian = [negara && namaNegara(negara), teks('perangkat'), teks('platform')].filter(Boolean)
+  return bagian.length ? bagian.join(' · ') : null
+}
+
 export type FilterAktivitas = { jenis: string; dari: string; sampai: string; kata: string; page: number; perPage: number }
 
 export type HasilAktivitas = { data: Aktivitas[]; total: number; per_jenis: Record<string, number>; page: number; per_page: number }
