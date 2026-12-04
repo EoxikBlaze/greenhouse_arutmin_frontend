@@ -9,7 +9,7 @@ import { TrenSensor } from '../components/TrenSensor'
 import { PanelStatusPompa, type StatusPompa } from '../components/PanelStatusPompa'
 import { KartuPrediksiPanen } from '../components/analitik/KartuPrediksiPanen'
 import { tglJam } from '../lib/format'
-import { petunjukKurang, tahapDijaga } from '../lib/kebun'
+import { petunjukKurang } from '../lib/kebun'
 
 /**
  * Dashboard live — GET /dashboard (semua role).
@@ -79,6 +79,8 @@ type DashboardData = {
   peremajaan_aktif?: number | null
   total_pendewasaan?: number | null
   pendewasaan_aktif?: number | null
+  /** Tahap batch di meja tempat alat terpasang (server); null = tidak ada batch di meja alat. */
+  tahap_alat?: string | null
   total_panen?: number | null
   total_panen_qty?: number | null
   /** Batas aman per sensor dari tabel sensor_thresholds (halaman Ambang Sensor). */
@@ -214,7 +216,7 @@ export default function DashboardPage() {
       k: 'alat',
       label: 'Status Alat',
       to: '/tanam',
-      ...statusAlat(alat, tahapDijaga(data)),
+      ...statusAlat(alat, data?.tahap_alat ?? null),
     },
   ]
 

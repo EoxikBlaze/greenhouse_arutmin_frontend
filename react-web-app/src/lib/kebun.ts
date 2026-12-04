@@ -151,15 +151,3 @@ export function petunjukKurang(kurang: string | null | undefined): string {
   if (k.startsWith('ads')) return 'cek sensor ADS1115 di alat'
   return 'menu Kalibrasi, Uji Lab, atau Meja Tanaman'
 }
-
-/**
- * Tahap tanam yang sedang dijaga alat, dari jumlah batch aktif di /dashboard. Mode firmware "SEMAI" hanya berarti
- * alat aktif menjaga penampung — dipakai di semua tahap, jadi label status alat diambil dari sini, bukan dari mode.
- * shortcut: satu alat untuk satu meja; bila beberapa tahap berjalan bersamaan, ambil tahap paling lanjut.
- */
-export function tahapDijaga(d: { semai_aktif?: number | null; peremajaan_aktif?: number | null; pendewasaan_aktif?: number | null } | null | undefined): string | null {
-  if ((d?.pendewasaan_aktif ?? 0) > 0) return 'Pendewasaan'
-  if ((d?.peremajaan_aktif ?? 0) > 0) return 'Peremajaan'
-  if ((d?.semai_aktif ?? 0) > 0) return 'Semai'
-  return null
-}
