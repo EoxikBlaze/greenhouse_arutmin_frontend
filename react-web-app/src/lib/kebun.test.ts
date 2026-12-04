@@ -134,3 +134,14 @@ describe('kurvaNaikHarian', () => {
     expect(kurvaNaikHarian(1200, 1000, 30)).toBeNull()
   })
 })
+
+describe('tahapDijaga', () => {
+  it('mengambil tahap paling lanjut yang aktif', async () => {
+    const { tahapDijaga } = await import('./kebun')
+    expect(tahapDijaga({ semai_aktif: 0, peremajaan_aktif: 1, pendewasaan_aktif: 0 })).toBe('Peremajaan')
+    expect(tahapDijaga({ semai_aktif: 1, peremajaan_aktif: 1, pendewasaan_aktif: 1 })).toBe('Pendewasaan')
+    expect(tahapDijaga({ semai_aktif: 2 })).toBe('Semai')
+    expect(tahapDijaga({})).toBeNull()
+    expect(tahapDijaga(null)).toBeNull()
+  })
+})

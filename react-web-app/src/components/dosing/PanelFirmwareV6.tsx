@@ -207,7 +207,8 @@ export function PanelFirmwareV6() {
                 v6?.mode === 'SEMAI' ? 'bg-arutmin-forest' : v6?.mode === 'PANEN' ? 'bg-amber-500' : 'bg-gray-400',
               )}
             />
-            {v6?.mode || 'BELUM SIAP'}
+            {/* SEMAI = nama mode firmware untuk "aktif menjaga penampung" di semua tahap tanam */}
+            {v6?.mode === 'SEMAI' ? 'MENJAGA (SEMAI)' : v6?.mode || 'BELUM SIAP'}
           </div>
         </div>
 

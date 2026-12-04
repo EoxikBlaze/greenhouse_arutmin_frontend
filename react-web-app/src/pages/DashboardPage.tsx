@@ -9,7 +9,7 @@ import { TrenSensor } from '../components/TrenSensor'
 import { PanelStatusPompa, type StatusPompa } from '../components/PanelStatusPompa'
 import { KartuPrediksiPanen } from '../components/analitik/KartuPrediksiPanen'
 import { tglJam } from '../lib/format'
-import { petunjukKurang } from '../lib/kebun'
+import { petunjukKurang, tahapDijaga } from '../lib/kebun'
 
 /**
  * Dashboard live — GET /dashboard (semua role).
@@ -115,7 +115,7 @@ const angkaKoma = (v: number) => String(v).replace('.', ',')
  * Status alat untuk kartu Dashboard. `mode` firmware v6 (SIAP/SEMAI/PANEN) hanyalah NAMA mode:
  * mode "SIAP" + siap=false berarti konfigurasi belum lengkap — ditampilkan "Belum siap", bukan "SIAP".
  */
-function statusAlat(a: KeadaanAlat | null): { nilai: string; target: string } {
+function statusAlat(a: KeadaanAlat | null, tahap: string | null): { nilai: string; target: string } {
   if (!a?.mode) return { nilai: '—', target: 'Belum ada laporan alat' }
   const jaga = [
     a.kegiatan && a.kegiatan !== 'DIAM' ? a.kegiatan : null,
@@ -127,7 +127,8 @@ function statusAlat(a: KeadaanAlat | null): { nilai: string; target: string } {
   if (a.estop) return { nilai: 'E-STOP', target: 'Semua pompa mati' }
   if (a.kunci) return { nilai: 'Terkunci', target: a.kunci }
   if (a.pemeliharaan) return { nilai: 'Pemeliharaan', target: 'Dosing berhenti sementara' }
-  if (a.mode === 'SEMAI') return { nilai: a.hari_semai != null ? `Semai · hari ${a.hari_semai}` : 'Semai', target: jaga || 'Menjaga nutrisi & pH' }
+  // mode SEMAI = alat aktif menjaga penampung di semua tahap; tampilkan tahap batch, bukan nama mode
+  if (a.mode === 'SEMAI') return { nilai: `Menjaga · ${tahap ?? 'tanpa batch'}${a.hari_semai != null ? ` · umur ${a.hari_semai} hari` : ''}`, target: jaga || 'Menjaga nutrisi & pH' }
   if (a.mode === 'PANEN') return { nilai: 'Panen', target: 'Dosing & isi otomatis berhenti' }
   if (a.siap === false) return { nilai: 'Belum siap', target: `Kurang: ${a.kurang || 'konfigurasi'} (${petunjukKurang(a.kurang)})` }
   return { nilai: 'Alat siap', target: 'Kalibrasi lengkap; Uji Lab dan volume dicek saat Mulai Semai' }
@@ -213,7 +214,7 @@ export default function DashboardPage() {
       k: 'alat',
       label: 'Status Alat',
       to: '/tanam',
-      ...statusAlat(alat),
+      ...statusAlat(alat, tahapDijaga(data)),
     },
   ]
 
