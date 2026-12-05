@@ -3,6 +3,7 @@ import clsx from 'clsx'
 import { api } from '../../lib/api'
 import { useApiError } from '../../lib/crudApi'
 import { tglJam } from '../../lib/format'
+import { bacaButir, tanggalLaporan } from '../../lib/analisisHarian'
 import { Ikon } from '../Ikon'
 
 /**
@@ -34,6 +35,22 @@ function Pita({ prioritas }: { prioritas: string }) {
   )
 }
 
+/** Satu bagian laporan yang bisa dilipat; terbuka sendiri bila ada baris yang perlu perhatian. Gaya: .vsf-lap-* di index.css. */
+function BagianLaporan({ b, terbuka }: { b: Bagian; terbuka: boolean }) {
+  const butir = b.butir.map(bacaButir)
+  const masalah = butir.filter((x) => x.nada !== 'biasa').length
+  return (
+    <details className="vsf-lap-bagian" open={terbuka || masalah > 0}>
+      <summary>
+        <span className="vsf-lap-judul">{b.judul}</span>
+        {masalah > 0 && <span className="vsf-lap-tanda">{masalah} perlu perhatian</span>}
+        <span className="vsf-lap-jumlah">{butir.length}</span>
+      </summary>
+      <ul>{butir.map((x, i) => <li key={i} data-nada={x.nada}>{x.teks}</li>)}</ul>
+    </details>
+  )
+}
+
 function IsiLaporan({ lap }: { lap: Laporan }) {
   return (
     <article className="vsf-card grid gap-4 px-4 py-4">
@@ -47,14 +64,9 @@ function IsiLaporan({ lap }: { lap: Laporan }) {
         <h2 className="font-display text-[20px] font-bold leading-tight text-tinta">{lap.isi.judul}</h2>
         <p className="text-[14px] leading-relaxed text-tinta">{lap.isi.ringkasan_utama}</p>
       </header>
-      {lap.isi.bagian.map((b) => (
-        <section key={b.judul} aria-label={b.judul}>
-          <h3 className="text-[12px] font-bold uppercase tracking-[.1em] text-abu">{b.judul}</h3>
-          <ul className="mt-1.5 grid gap-1 text-[14px] leading-relaxed text-tinta">
-            {b.butir.map((t, i) => <li key={i}>{t}</li>)}
-          </ul>
-        </section>
-      ))}
+      <div className="grid gap-2">
+        {lap.isi.bagian.map((b, i) => <BagianLaporan key={b.judul} b={b} terbuka={i < 2} />)}
+      </div>
       <p className="text-[12px] text-abu">Rekomendasi saja — analisis ini tidak menjalankan alat apa pun.</p>
     </article>
   )
@@ -116,7 +128,7 @@ export function AnalisisHarian({ admin, onDilihat }: { admin: boolean; onDilihat
           onChange={(e) => void muat(e.target.value)}
         >
           {!daftar.length && <option value="">Belum ada</option>}
-          {daftar.map((d) => <option key={d.id} value={d.tanggal}>{d.tanggal} · {d.prioritas}</option>)}
+          {daftar.map((d) => <option key={d.id} value={d.tanggal}>{tanggalLaporan(d.tanggal)} · prioritas {d.prioritas}</option>)}
         </select>
         <span className="flex-1" />
         {admin && (

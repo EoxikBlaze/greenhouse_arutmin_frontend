@@ -2542,3 +2542,19 @@ html[data-perf='ringan'] .vsf-memuat-cincin { animation-duration: 1.6s; }
 .vsf-ilmiah-metode p, .vsf-ilmiah-metode li { font-size: 13px; line-height: 1.65; }
 .vsf-ilmiah-metode ul { margin: 0.2rem 0 0; padding-left: 1.2rem; list-style: disc; }
 .vsf-ilmiah-rumus { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px; background: rgba(39, 56, 76, 0.06); padding: 1px 6px; border-radius: 4px; }
+
+/* Analisis AI harian: tiap bagian laporan = kotak lipat, titik warna per baris (warna mengikuti tema lewat currentColor). */
+.vsf-lap-bagian { border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 16px; background: color-mix(in srgb, currentColor 4%, transparent); padding: 0 .875rem; }
+.vsf-lap-bagian > summary { display: flex; align-items: center; gap: .5rem; cursor: pointer; list-style: none; padding: .7rem 0; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.vsf-lap-bagian > summary::-webkit-details-marker { display: none; }
+.vsf-lap-bagian > summary::after { content: ''; flex: none; margin: 0 .2rem 0 .25rem; width: .45rem; height: .45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: .55; transition: transform .2s; }
+.vsf-lap-bagian[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.vsf-lap-judul { flex: 1; min-width: 0; opacity: .72; }
+.vsf-lap-jumlah { font-size: 11px; letter-spacing: 0; opacity: .5; }
+.vsf-lap-tanda { font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: .1rem .55rem; border-radius: 999px; border: 1px solid #f59e0b8c; background: #f59e0b29; }
+.vsf-lap-bagian > ul { display: grid; gap: .4rem; padding: 0 0 .85rem; font-size: 14px; line-height: 1.55; }
+.vsf-lap-bagian li { position: relative; padding-left: 1rem; overflow-wrap: anywhere; }
+.vsf-lap-bagian li::before { content: ''; position: absolute; left: 0; top: .62em; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; opacity: .3; }
+.vsf-lap-bagian li[data-nada='perhatian']::before { background: #f59e0b; opacity: 1; }
+.vsf-lap-bagian li[data-nada='kritis']::before { background: #ef4444; opacity: 1; }
+.vsf-lap-bagian li[data-nada='kritis'] { font-weight: 600; }
