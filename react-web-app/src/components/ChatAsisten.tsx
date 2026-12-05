@@ -392,8 +392,8 @@ function Percakapan({ saran }: { saran: string[] }) {
       {/* penanda akhir thread: tujuan gulir otomatis, jarak bawah menyisakan ruang untuk composer yang menempel */}
       <div ref={akhirRef} aria-hidden className="scroll-mb-40" />
 
-      {/* composer menempel di bawah layar */}
-      <div className="sticky bottom-3 z-10 grid gap-2">
+      {/* composer menempel di bawah layar, di atas bar menu bawah (±64px) supaya tidak tertutup */}
+      <div className="sticky bottom-[calc(80px+env(safe-area-inset-bottom))] z-10 grid gap-2">
         <div className="flex gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none]" aria-label="Pintasan">
           {PINTASAN.map((x) => (
             <button

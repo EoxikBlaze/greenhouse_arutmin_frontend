@@ -509,26 +509,24 @@ export function AppShell() {
       </main>
 
       {/* Submenu grup aktif di desktop (>=lg); di HP (<lg) tampilkan 5 tab utama GARAP Mobile Blue Greenhouse v2 (Beranda, Tanam, Alat [admin], Peringatan, Akun). */}
-      {grupAktif && location.pathname !== '/asisten-ai' && (
+      {grupAktif && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:flex lg:pl-[92px]">
           <PillNav items={grupAktif.items} label={`Submenu ${grupAktif.label}`} className="vsf-pillnav-bawah pointer-events-auto max-w-full" />
         </div>
       )}
-      {location.pathname !== '/asisten-ai' && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden">
-          <PillNav
-            label="Menu utama mobile"
-            className="vsf-pillnav-bawah pointer-events-auto max-w-full"
-            items={[
-              { to: '/dashboard', label: 'Beranda', ikon: 'dashboard' },
-              { to: '/tanam', label: 'Tanam', ikon: 'tanam' },
-              ...(role === 'admin' ? [{ to: '/saklar', label: 'Alat', ikon: 'ambang' as NamaIkon }] : []),
-              { to: '/peringatan', label: 'Peringatan', ikon: 'peringatan' },
-              { to: '/profil', label: 'Akun', ikon: 'profil' },
-            ]}
-          />
-        </div>
-      )}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden">
+        <PillNav
+          label="Menu utama mobile"
+          className="vsf-pillnav-bawah pointer-events-auto max-w-full"
+          items={[
+            { to: '/dashboard', label: 'Beranda', ikon: 'dashboard' },
+            { to: '/tanam', label: 'Tanam', ikon: 'tanam' },
+            ...(role === 'admin' ? [{ to: '/saklar', label: 'Alat', ikon: 'ambang' as NamaIkon }] : []),
+            { to: '/peringatan', label: 'Peringatan', ikon: 'peringatan' },
+            { to: '/profil', label: 'Akun', ikon: 'profil' },
+          ]}
+        />
+      </div>
 
       {/* Confirm sheet: Keluar — QW3: alertdialog + label + fokus + trap. */}
       {confirmKeluar && (
