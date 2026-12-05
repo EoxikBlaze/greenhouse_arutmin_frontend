@@ -2558,3 +2558,27 @@ html[data-perf='ringan'] .vsf-memuat-cincin { animation-duration: 1.6s; }
 .vsf-lap-bagian li[data-nada='perhatian']::before { background: #f59e0b; opacity: 1; }
 .vsf-lap-bagian li[data-nada='kritis']::before { background: #ef4444; opacity: 1; }
 .vsf-lap-bagian li[data-nada='kritis'] { font-weight: 600; }
+
+/* Halaman Analisis untuk orang awam: blok ilmiah di atas kartu kaca (terbaca di atas gambar latar), garis & label grafik mengikuti warna tema,
+   grafik batang harian tidak raksasa, kartu ringkas per sensor (.vsf-aman-*), dan tabel statistik lengkap bisa dilipat (.vsf-ilmiah-lipat). */
+.vsf-ilmiah-blok.vsf-card, .vsf-ilmiah-temuan.vsf-card { padding: 1rem 1.1rem; }
+.vsf-ilmiah-temuan.vsf-card { border-left: 3px solid #6b9d4a; }
+.vsf-ilmiah-keterangan, .vsf-ilmiah-catatan { color: inherit; }
+.vsf-ilmiah-catatan { opacity: .75; }
+.vsf-ilmiah-tabel { border-top-color: currentColor; border-bottom-color: currentColor; }
+.vsf-ilmiah-tabel thead th { border-bottom-color: currentColor; }
+.vsf-ilmiah-tabel tbody tr + tr > * { border-top-color: color-mix(in srgb, currentColor 15%, transparent); }
+.vsf-ilmiah-blok svg text[fill="#27384c"] { fill: currentColor; }
+.vsf-ilmiah-gambar svg[aria-label^="Persen waktu dalam batas aman"] { max-height: 120px; }
+.vsf-aman-grid { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.vsf-aman { display: grid; align-content: start; gap: .15rem; padding: .8rem .95rem; border-left: 4px solid #9aa5b1; }
+.vsf-aman[data-nada='baik'] { border-left-color: #6b9d4a; }
+.vsf-aman[data-nada='sedang'] { border-left-color: #e0a526; }
+.vsf-aman[data-nada='buruk'] { border-left-color: #e05a4a; }
+.vsf-aman-nama { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.vsf-aman-label { font-size: 16px; line-height: 1.3; }
+.vsf-aman-isi { font-size: 12.5px; line-height: 1.45; opacity: .85; }
+.vsf-ilmiah-lipat > summary { cursor: pointer; list-style: none; margin-top: .5rem; padding: .65rem .95rem; border-radius: 14px; border: 1px dashed color-mix(in srgb, currentColor 35%, transparent); font-size: 13px; font-weight: 600; }
+.vsf-ilmiah-lipat > summary::-webkit-details-marker { display: none; }
+.vsf-ilmiah-lipat > summary::before { content: '▸ '; }
+.vsf-ilmiah-lipat[open] > summary::before { content: '▾ '; }

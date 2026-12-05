@@ -4,7 +4,7 @@ import { angkaId } from '../../lib/format'
 /** Tabel gaya makalah: keterangan di atas ("Tabel 1. …"), isi, catatan kaki di bawah. */
 export function TabelIlmiah({ nomor, judul, children, catatan }: { nomor: number; judul: ReactNode; children: ReactNode; catatan?: ReactNode }) {
   return (
-    <figure className="vsf-ilmiah-blok">
+    <figure className="vsf-ilmiah-blok vsf-card">
       <figcaption className="vsf-ilmiah-keterangan"><b>Tabel {nomor}.</b> {judul}</figcaption>
       <div className="vsf-ilmiah-tabel-bungkus">{children}</div>
       {catatan && <div className="vsf-ilmiah-catatan">{catatan}</div>}
@@ -15,7 +15,7 @@ export function TabelIlmiah({ nomor, judul, children, catatan }: { nomor: number
 /** Gambar: isi di atas, keterangan di bawah ("Gambar 1. …"). */
 export function GambarIlmiah({ nomor, judul, children }: { nomor: number; judul: ReactNode; children: ReactNode }) {
   return (
-    <figure className="vsf-ilmiah-blok">
+    <figure className="vsf-ilmiah-blok vsf-card">
       <div className="vsf-ilmiah-gambar">{children}</div>
       <figcaption className="vsf-ilmiah-keterangan mt-1"><b>Gambar {nomor}.</b> {judul}</figcaption>
     </figure>
@@ -26,7 +26,7 @@ export function GambarIlmiah({ nomor, judul, children }: { nomor: number; judul:
 export function Temuan({ butir }: { butir: string[] }) {
   if (!butir.length) return null
   return (
-    <div className="vsf-ilmiah-temuan" role="note" aria-label="Ringkasan temuan">
+    <div className="vsf-ilmiah-temuan vsf-card" role="note" aria-label="Ringkasan temuan">
       <b>Ringkasan temuan</b>
       <ul>{butir.map((b, i) => <li key={i}>{b}</li>)}</ul>
     </div>

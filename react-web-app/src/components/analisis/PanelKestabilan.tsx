@@ -1,4 +1,4 @@
-import { persenTeks, type KestabilanSensor, type ResponKestabilan } from '../../lib/analisis'
+import { nilaiAman, persenTeks, type KestabilanSensor, type ResponKestabilan } from '../../lib/analisis'
 import { BatangHarian } from './Grafik'
 import { KartuSaranDosis } from '../analitik/KartuSaranDosis'
 import { GambarIlmiah, TabelIlmiah, Temuan, angka, teksMedianIqr } from './Ilmiah'
@@ -21,11 +21,33 @@ function temuan(data: ResponKestabilan): string[] {
     const s = data.sensor[x.k]
     if (s.n === 0 || s.dalam_batas_persen == null || !s.batas) continue
     const ci = s.ci_dalam_batas
-    const rentang = ci ? ` (selang kepercayaan 95% antar hari ${persenTeks(ci.bawah)}–${persenTeks(ci.atas)}, ${s.hari_n} hari)` : s.hari_n && s.hari_n < 3 ? ' (kurang dari 3 hari data, selang belum dapat dihitung)' : ''
+    const rentang = ci ? ` (perkiraan antar hari ${persenTeks(ci.bawah)}–${persenTeks(ci.atas)}, ${s.hari_n} hari)` : s.hari_n && s.hari_n < 3 ? ' (data kurang dari 3 hari, perkiraan belum bisa dihitung)' : ''
     hasil.push(`${x.nama} berada dalam batas aman ${persenTeks(s.dalam_batas_persen)} dari waktu${rentang}.`)
   }
   if (data.cakupan_persen != null && data.cakupan_persen < 90) hasil.push(`Cakupan data hanya ${persenTeks(data.cakupan_persen)} dari rentang; angka di atas hanya menggambarkan waktu yang tercatat.`)
   return hasil
+}
+
+/** Kartu ringkas untuk orang awam: tiap sensor stabil atau tidak, berapa persen waktu aman, dan nilai biasanya. Gaya: .vsf-aman-*. */
+function RingkasMudah({ data }: { data: ResponKestabilan }) {
+  const kartu = SENSOR.map((x) => ({ x, s: data.sensor[x.k], n: nilaiAman(data.sensor[x.k].dalam_batas_persen) }))
+    .filter(({ s, n }) => s.n > 0 && s.ada_batas && n)
+  if (!kartu.length) return null
+  return (
+    <ul className="vsf-aman-grid" aria-label="Ringkasan kestabilan tiap sensor">
+      {kartu.map(({ x, s, n }) => (
+        <li key={x.k} className="vsf-card vsf-aman" data-nada={n?.nada}>
+          <span className="vsf-aman-nama">{x.nama}</span>
+          <b className="vsf-aman-label">{n?.label}</b>
+          <span className="vsf-aman-isi">Aman {persenTeks(s.dalam_batas_persen)} dari waktu</span>
+          <span className="vsf-aman-isi">
+            Biasanya {angka(s.sebaran?.median ?? s.rata, x.digit)}{x.satuan ? ` ${x.satuan}` : ''}
+            {s.batas ? ` · batas ${angka(s.batas.min, x.digit)}–${angka(s.batas.max, x.digit)}` : ''}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /** Kestabilan: Tabel 1 (ringkasan statistik tiap sensor) dan Gambar 1 (persen dalam batas aman per hari). */
@@ -39,9 +61,12 @@ export function PanelKestabilan({ data, galat, memuat }: { data: ResponKestabila
         <div className="vsf-skeleton h-[260px] rounded-card" role="status" aria-label="Memuat" />
       ) : data ? (
         <>
+          <RingkasMudah data={data} />
           <Temuan butir={temuan(data)} />
 
-          <TabelIlmiah
+          <details className="vsf-ilmiah-lipat">
+            <summary>Lihat angka statistik lengkap (untuk peneliti)</summary>
+            <TabelIlmiah
             nomor={1}
             judul="Ringkasan statistik tiap sensor pada rentang terpilih."
             catatan={
@@ -85,6 +110,7 @@ export function PanelKestabilan({ data, galat, memuat }: { data: ResponKestabila
               </tbody>
             </table>
           </TabelIlmiah>
+          </details>
 
           {ada.filter((x) => data.sensor[x.k].ada_batas && data.sensor[x.k].per_hari.length > 1).length > 0 && (
             <GambarIlmiah

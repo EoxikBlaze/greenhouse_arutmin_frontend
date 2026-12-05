@@ -133,5 +133,12 @@ export function useAnalisis<T>(jalur: string, r: RentangMs | null, tambahan: Rec
 }
 
 /** "78%" atau "—". */
+/** Arti "persen waktu dalam batas aman" untuk orang awam (warna kartu di tab Kestabilan). */
+export function nilaiAman(persen: number | null | undefined): { label: string; nada: 'baik' | 'sedang' | 'buruk' } | null {
+  if (persen == null || !Number.isFinite(persen)) return null
+  if (persen >= 80) return { label: 'Stabil', nada: 'baik' }
+  return persen >= 50 ? { label: 'Kadang keluar batas', nada: 'sedang' } : { label: 'Sering keluar batas', nada: 'buruk' }
+}
+
 export const persenTeks = (v: number | null | undefined, desimal = 0) =>
   v == null || !Number.isFinite(v) ? '—' : `${v.toFixed(desimal).replace('.', ',')}%`
