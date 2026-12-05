@@ -11,8 +11,11 @@ const SENSOR: { k: keyof ResponKestabilan['sensor']; nama: string; satuan: strin
   { k: 'humidity', nama: 'Kelembapan', satuan: '%', digit: 0 },
 ]
 
+/** Selang 95% sebuah persen bisa keluar 0–100 (mis. -0%, 102%); tampilkan dalam rentang yang bermakna. */
+const persenCi = (v: number) => persenTeks(Math.min(100, Math.max(0, v)))
+
 const ciTeks = (s: KestabilanSensor) =>
-  s.ci_dalam_batas ? `${persenTeks(s.ci_dalam_batas.bawah)}–${persenTeks(s.ci_dalam_batas.atas)}` : '—'
+  s.ci_dalam_batas ? `${persenCi(s.ci_dalam_batas.bawah)}–${persenCi(s.ci_dalam_batas.atas)}` : '—'
 
 /** Susun kalimat temuan dari angka (tanpa menafsirkan lebih dari yang didukung data). */
 function temuan(data: ResponKestabilan): string[] {
@@ -21,7 +24,7 @@ function temuan(data: ResponKestabilan): string[] {
     const s = data.sensor[x.k]
     if (s.n === 0 || s.dalam_batas_persen == null || !s.batas) continue
     const ci = s.ci_dalam_batas
-    const rentang = ci ? ` (perkiraan antar hari ${persenTeks(ci.bawah)}–${persenTeks(ci.atas)}, ${s.hari_n} hari)` : s.hari_n && s.hari_n < 3 ? ' (data kurang dari 3 hari, perkiraan belum bisa dihitung)' : ''
+    const rentang = ci ? ` (perkiraan antar hari ${persenCi(ci.bawah)}–${persenCi(ci.atas)}, ${s.hari_n} hari)` : s.hari_n && s.hari_n < 3 ? ' (data kurang dari 3 hari, perkiraan belum bisa dihitung)' : ''
     hasil.push(`${x.nama} berada dalam batas aman ${persenTeks(s.dalam_batas_persen)} dari waktu${rentang}.`)
   }
   if (data.cakupan_persen != null && data.cakupan_persen < 90) hasil.push(`Cakupan data hanya ${persenTeks(data.cakupan_persen)} dari rentang; angka di atas hanya menggambarkan waktu yang tercatat.`)
